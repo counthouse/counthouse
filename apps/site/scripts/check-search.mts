@@ -16,7 +16,7 @@ const read = (file: string) =>
   existsSync(join(out, file)) ? readFileSync(join(out, file), "utf8") : "";
 
 // Every URL of this site that crawlers follow must be on `clinic.siteUrl` and reach a built file.
-// Origins are compared parsed, never by prefix: "https://anima.invalid.example" starts with the
+// Origins are compared parsed, never by prefix: "https://vetanima.io.example" starts with the
 // site URL too.
 function checkSiteUrl(where: string, url: string | undefined) {
   if (!url) return errors.push(`${where}: missing`);

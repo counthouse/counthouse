@@ -40,6 +40,16 @@ Built so far: `apps/api`, `apps/site`, `contract`, the realm file in `infra/keyc
   `check:search` fails on a page missing from the sitemap, a sitemap entry whose language links differ from the page's,
   missing link preview tags, structured data on a language page that differs from `businessData()`, or a site URL that
   is not on `clinic.siteUrl` or not a built file.
+- Site deploy: every push to `main` runs the `deploy-site` job after `ci-passed`. It publishes the `out/` the `site`
+  job tested, with `wrangler.json`, to Cloudflare Workers at `vetanima.io`, tagged with the commit SHA, and skips
+  when `main` has moved past that commit. `npm run test:smoke -w apps/site -- <origin> <sha>` then checks the live
+  site's `version.txt`, the HTTPS redirect, the trailing-slash redirect, the 404 page and the headers from
+  `_headers`. The token is a secret of the `site-production` environment (deployments from `main` only), created
+  with the account's Workers permissions, the `vetanima.io` zone and an expiry date. Rollback, after
+  `npx wrangler login` in `apps/site`: `npx wrangler versions list` finds the version by its SHA tag, and
+  `npx wrangler rollback <version-id>` restores it. The job's `if`, the `main` check and the environment are checked
+  only in review. When the `site` job runs, it also runs `wrangler deploy --dry-run`, and `wrangler-config.test.mts`
+  fails on a key in `wrangler.json` that wrangler's schema does not list.
 - Other files: `npm ci` once, then `npm run format` (or `npm run format:check`) at the root, on the Node version
   in `.nvmrc`.
 - Claude Code hooks in `.claude/hooks`: `npm run test:hooks` at the root.

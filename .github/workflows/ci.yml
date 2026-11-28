@@ -167,6 +167,16 @@ jobs:
       - run: npm run typecheck -w apps/site
       - run: npm run test:unit -w apps/site
       - run: npm run build -w apps/site
+      # The smoke check after a deploy compares the live file with the commit.
+      - run: echo "$GITHUB_SHA" > apps/site/out/version.txt
+      # Fails on a wrangler.json value wrangler rejects; unknown keys only warn,
+      # so `wrangler-config.test.mts` checks them. No update check in CI.
+      - name: Check the deploy configuration
+        working-directory: apps/site
+        env:
+          WRANGLER_SEND_METRICS: "false"
+          WRANGLER_HIDE_BANNER: "true"
+        run: npm exec --no -- wrangler deploy --dry-run
       - name: Check lang, canonical and hreflang in the built pages
         run: npm run check:i18n -w apps/site
       - name: Check the sitemap, robots.txt, link previews and structured data
@@ -180,6 +190,15 @@ jobs:
       - run: npm exec -w apps/site -- playwright install --with-deps chromium
       - run: npm run test:a11y -w apps/site
       - run: npm run test:lighthouse -w apps/site
+      # The files `deploy-site` publishes are the ones tested here.
+      - if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-out
+          path: apps/site/out/
+          retention-days: 7
+          overwrite: true
+          if-no-files-found: error
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -327,3 +346,58 @@ jobs:
           case " $RESULTS " in
             *" failure "* | *" cancelled "*) exit 1 ;;
           esac
+
+  # Publishes the site tested by the `site` job on every push to a green main.
+  deploy-site:
+    if: github.event_name == 'push'
+    needs: ci-passed
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: site-production
+    permissions:
+      contents: read
+    concurrency:
+      group: deploy-site
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # A re-run of an old run, or a run that waited behind a newer merge, must
+      # not replace a newer site. The check is a step of this job, so it runs
+      # again whenever the deploy does; each later step repeats its `if`.
+      - id: current
+        shell: bash
+        run: |
+          live=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          if [ -z "$live" ]; then
+            echo "::error::could not read main"
+            exit 1
+          fi
+          if [ "$live" = "$GITHUB_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::main is now $live; not deploying $GITHUB_SHA"
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.current.outputs.current == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - if: steps.current.outputs.current == 'true'
+        run: npm ci --ignore-scripts
+      - if: steps.current.outputs.current == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-out
+          path: apps/site/out
+      - if: steps.current.outputs.current == 'true'
+        working-directory: apps/site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+          WRANGLER_HIDE_BANNER: "true"
+        run: npm exec --no -- wrangler deploy --tag "$GITHUB_SHA" --message "$GITHUB_SHA"
+      - if: steps.current.outputs.current == 'true'
+        run: npm run test:smoke -w apps/site -- https://vetanima.io "$GITHUB_SHA"

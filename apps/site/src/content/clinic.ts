@@ -51,7 +51,7 @@ export const clinic: Clinic = {
   postalAddress,
   address: `${postalAddress.streetAddress}, ${postalAddress.addressLocality}, Uruguay`,
   mapUrl: "https://maps.app.goo.gl/dD1HNzFkP1Jk3vMM8",
-  siteUrl: "https://anima.invalid",
+  siteUrl: "https://vetanima.io",
 };
 
 export const whatsappHref = ({ phone }: Clinic, message: string) =>

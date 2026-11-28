@@ -15,6 +15,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test:a11y": "playwright test",
     "test:lighthouse": "node scripts/lighthouse.mts",
+    "test:smoke": "node scripts/smoke.mts",
     "test:unit": "TZ=Asia/Tokyo node --test \"src/**/*.test.ts\" \"scripts/**/*.test.mts\""
   },
   "devDependencies": {
@@ -28,7 +29,8 @@
     "eslint-config-next": "16.4.6",
     "lighthouse": "13.6.0",
     "tailwindcss": "4.3.5",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "wrangler": "4.169.0"
   },
   "dependencies": {
     "@nicolassancho/ui": "5.4.0",
