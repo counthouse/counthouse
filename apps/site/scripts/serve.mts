@@ -1,12 +1,14 @@
 // Serves `out/` on 127.0.0.1 for the tests: `/es/` answers `es/index.html`, a missing file answers
 // `404.html` with status 404. HTML is sent without a charset, so Lighthouse checks the page's own
-// `<meta charset>`.
-import { createReadStream, statSync } from "node:fs";
+// `<meta charset>`. Responses carry the headers `out/_headers` gives their path, and that file itself
+// is not served, as on Cloudflare.
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { extname, join, normalize } from "node:path";
 
 import { out } from "./built-pages.mts";
+import { headersFor, parseHeadersFile } from "./headers-file.mts";
 
 const types: Record<string, string> = {
   ".html": "text/html",
@@ -38,6 +40,10 @@ function fileFor(pathname: string): string | undefined {
 export function startServer(
   port: number,
 ): Promise<{ server: Server; origin: string }> {
+  const headersFile = join(out, "_headers");
+  const rules = existsSync(headersFile)
+    ? parseHeadersFile(readFileSync(headersFile, "utf8"))
+    : [];
   const server = createServer((request, response) => {
     const { pathname } = new URL(request.url ?? "/", "http://localhost");
     let file: string | undefined;
@@ -48,8 +54,10 @@ export function startServer(
       response.writeHead(400).end();
       return;
     }
-    const served = file ?? join(out, "404.html");
-    response.writeHead(file ? 200 : 404, {
+    const found = file === headersFile ? undefined : file;
+    const served = found ?? join(out, "404.html");
+    response.writeHead(found ? 200 : 404, {
+      ...headersFor(rules, pathname),
       "content-type": types[extname(served)] ?? "application/octet-stream",
     });
     createReadStream(served).pipe(response);
