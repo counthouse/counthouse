@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 // A static export: `next build` writes plain files to `out/`, served by
-// Cloudflare Workers with no server. Headers, redirects and the proxy are not
-// supported in this mode, so the deploy sets them.
+// Cloudflare Workers with no server (`wrangler.json`). Headers, redirects and
+// the proxy are not supported in this mode: headers are in `public/_headers`.
 const nextConfig: NextConfig = {
   output: "export",
   // Each page becomes `<path>/index.html`.
