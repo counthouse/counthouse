@@ -57,7 +57,7 @@ class PinnedImageTests {
     void everyImageInTheRepositoryIsPinned() throws IOException {
         try (var files = Files.list(PinnedImage.DIRECTORY)) {
             assertThat(files.toList())
-                    .hasSize(4)
+                    .hasSize(5)
                     .allSatisfy(file -> assertThat(PinnedImage.read(file)).isNotNull());
         }
     }
