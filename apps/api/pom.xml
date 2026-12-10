@@ -130,7 +130,7 @@
       <plugin>
         <groupId>com.diffplug.spotless</groupId>
         <artifactId>spotless-maven-plugin</artifactId>
-        <version>3.11.0</version>
+        <version>3.12.0</version>
         <configuration>
           <java>
             <!-- No version: the formatter is updated together with the plugin. -->
@@ -163,7 +163,7 @@
       <plugin>
         <groupId>org.openapitools</groupId>
         <artifactId>openapi-generator-maven-plugin</artifactId>
-        <version>7.27.0</version>
+        <version>7.28.0</version>
         <executions>
           <execution>
             <id>contract</id>
