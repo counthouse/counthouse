@@ -124,6 +124,9 @@ Keycloak started from `infra/keycloak/realm.json` (`TestKeycloak`), shared by th
   every existing one. CI applies the migrations of `main` and then those of the branch with Flyway, and fails on a
   changed, renamed, deleted, duplicate, out-of-order or misnamed migration. It does the same on each push to `main`,
   from the previous commit to the new one.
+- Deployed environments migrate only through `Migrate`, a second entry point in the API's image, run once as
+  `counthouse_migrator` before the API starts. The API's container never migrates. `scripts/api-image.sh` checks both,
+  and that `Migrate` fails when its login is refused or Flyway is turned off.
 
 ### Tenant isolation
 
@@ -167,12 +170,13 @@ tables that each break it, so a rule that can no longer fail is caught too.
 
 - Actions are pinned by commit SHA and updated by Dependabot. zizmor's version comes with the `zizmor-action`
   release.
-- The container images the tests and CI run (PostgreSQL, Keycloak, actionlint, gitleaks) are pinned by tag and
-  digest in `infra/images/`, one Dockerfile each holding a single `FROM` line, and updated by Dependabot. PostgreSQL
-  major versions are left out of the updates: the tests run production's major. The tests read the files through
-  `PinnedImage`, and the workflow steps with `sed`; the `migrations` job starts PostgreSQL in a step rather than as a
-  service, because zizmor flags a service image taken from an expression. The `workflows` job fails when a file is
-  not that single pinned line, or when an image's tag or any digest appears outside `infra/images/`.
+- The container images the tests and CI run (PostgreSQL, Keycloak, actionlint, gitleaks) and the Java base of the API's
+  image are pinned by tag and digest in `infra/images/`, one Dockerfile each holding a single `FROM` line, and updated
+  by Dependabot. PostgreSQL and Java major versions are left out of the updates: the tests run production's majors. The
+  tests read the files through `PinnedImage`, and the workflow steps and `scripts/api-image.sh` with `sed`; the
+  `migrations` job starts PostgreSQL in a step rather than as a service, because zizmor flags a service image taken
+  from an expression. The `workflows` job fails when a file is not that single pinned line, or when an image's tag or
+  any digest appears outside `infra/images/`.
 
 ## Decision records
 

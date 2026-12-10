@@ -37,7 +37,7 @@ updates:
     cooldown:
       default-days: 7
 
-  # The images the tests and CI run, one Dockerfile each.
+  # The images the tests and CI run and the API image's base, one Dockerfile each.
   - package-ecosystem: docker
     directory: /infra/images
     schedule:
@@ -50,4 +50,7 @@ updates:
       # The tests run production's PostgreSQL major; moving to a new one is a
       # decision, not a routine update.
       - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+      # The API image runs the Java major that CI builds and tests with.
+      - dependency-name: eclipse-temurin
         update-types: ["version-update:semver-major"]

@@ -23,6 +23,9 @@ Built so far: `apps/api`, `apps/site`, `contract`, the realm file in `infra/keyc
   tests start PostgreSQL 18 through Testcontainers, with the production role split: Flyway runs as
   `counthouse_migrator`, the API as `counthouse_app`, and Keycloak from `infra/keycloak/realm.json`. The Stop hook
   applies Spotless formatting itself.
+- API image: `npm run api:image` packages the jar, builds `counthouse-api:local` from `apps/api/Dockerfile` and checks
+  it against a fresh PostgreSQL (`scripts/api-image.sh`, which the `api` job also runs). The same image runs the API
+  and, with `java -cp api.jar io.github.counthouse.migrate.Migrate` as its entry point, the migrations.
 - `apps/site`: `npm ci` once at the root, then `npm run lint -w apps/site`, `npm run typecheck -w apps/site`,
   `npm run test:unit -w apps/site` (Node's test runner on `src/**/*.test.ts` and `scripts/**/*.test.mts`, in the
   `Asia/Tokyo` time zone so a test that depends on the visitor's zone fails), `npm run build -w apps/site`,
