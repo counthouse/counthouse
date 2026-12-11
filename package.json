@@ -12,6 +12,6 @@
     "api:mvn": "node scripts/api-maven.mjs"
   },
   "devDependencies": {
-    "prettier": "3.10.1"
+    "prettier": "3.10.2"
   }
 }
