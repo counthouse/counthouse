@@ -20,17 +20,17 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "eslint": "10.15.0",
     "eslint-config-next": "16.4.6",
-    "lighthouse": "13.6.0",
+    "lighthouse": "13.7.0",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
-    "wrangler": "4.169.0"
+    "wrangler": "4.171.1"
   },
   "dependencies": {
     "@nicolassancho/ui": "5.4.0",
@@ -38,7 +38,7 @@
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "tailwind-merge": "3.7.1",
+    "tailwind-merge": "3.7.3",
     "tailwind-variants": "3.3.1"
   }
 }
