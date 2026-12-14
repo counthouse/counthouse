@@ -27,7 +27,7 @@
     "@types/react-dom": "19.3.0",
     "eslint": "10.15.0",
     "eslint-config-next": "16.4.6",
-    "lighthouse": "13.6.0",
+    "lighthouse": "13.7.0",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "wrangler": "4.169.0"
