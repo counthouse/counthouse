@@ -13,6 +13,6 @@
     "api:image": "node scripts/api-maven.mjs -DskipTests package && scripts/api-image.sh"
   },
   "devDependencies": {
-    "prettier": "3.10.1"
+    "prettier": "3.10.2"
   }
 }
